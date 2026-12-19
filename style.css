@@ -5,17 +5,25 @@ body {
   color: #f1f5ef;
 }
 
+/* Grid: as many columns as fit (each at least 320px), stretched to fill the width */
 main {
-  max-width: 800px;
-  margin: 40px auto;
-  padding: 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  padding: 16px;
 }
 
 .card {
   background: #2a322e;
   border-radius: 12px;
   padding: 24px;
-  margin-bottom: 16px;
+}
+
+/* Wide cards take two columns, but only when the screen has room for two */
+@media (min-width: 720px) {
+  .wide {
+    grid-column: span 2;
+  }
 }
 
 #clock-time {
