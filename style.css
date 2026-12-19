@@ -23,6 +23,16 @@ main {
   font-weight: bold;
 }
 
+h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+  color: #b8c0d8;
+}
+
+#weather {
+  font-size: 1.4rem;
+}
+
 #clock-date {
   font-size: 1.2rem;
   color: #b8c0d8;
