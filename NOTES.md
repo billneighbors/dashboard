@@ -18,6 +18,7 @@ Each visitor's data stays in their own browser (localStorage), so everyone gets 
 
 ## Things to know
 - BigDataCloud's free terms allow only the device's own current location: never send it test coordinates.
+- BigDataCloud's free API lives at `api-bdc.io` (the old `api.bigdatacloud.net` address redirects, which the Content Security Policy blocks).
 - `rowHeight`, `gap` and `boardPadding` in script.js must match style.css.
 - On GitHub Free, Pages only works if the repo is public.
 - A new outside service must be added to `connect-src` in the Content Security Policy.

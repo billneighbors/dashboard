@@ -88,10 +88,10 @@ function weatherLocationError() {
   document.getElementById('weather').textContent = 'Allow location access to see the weather.';
 }
 
-// Place name (data from bigdatacloud.com, no key needed).
+// Place name (data from bigdatacloud.com, served from api-bdc.io, no key needed).
 // Their free terms only allow the device's own current location, which is what we send.
 async function showPlace(position) {
-  const url = 'https://api.bigdatacloud.net/data/reverse-geocode-client'
+  const url = 'https://api-bdc.io/data/reverse-geocode-client'
     + '?latitude=' + position.coords.latitude
     + '&longitude=' + position.coords.longitude
     + '&localityLanguage=en';
