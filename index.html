@@ -8,12 +8,14 @@
 </head>
 <body>
   <main>
-    <section class="card">
+    <section class="card" id="card-clock">
+      <span class="drag-handle" draggable="true" title="Drag to move">⠿</span>
       <div id="clock-time">--:--:--</div>
       <div id="clock-date"></div>
     </section>
 
-    <section class="card wide">
+    <section class="card wide" id="card-weather">
+      <span class="drag-handle" draggable="true" title="Drag to move">⠿</span>
       <h2>Weather</h2>
       <div id="place"></div>
       <div id="weather">Getting your location…</div>
@@ -21,7 +23,8 @@
       <ul id="forecast"></ul>
     </section>
 
-    <section class="card">
+    <section class="card" id="card-links">
+      <span class="drag-handle" draggable="true" title="Drag to move">⠿</span>
       <h2>Quick links</h2>
       <div id="link-list"></div>
       <form id="link-form">
@@ -31,7 +34,8 @@
       </form>
     </section>
 
-    <section class="card">
+    <section class="card" id="card-todo">
+      <span class="drag-handle" draggable="true" title="Drag to move">⠿</span>
       <h2>To-do</h2>
       <form id="todo-form">
         <input id="todo-input" type="text" placeholder="Add a task" required>
@@ -40,7 +44,8 @@
       <ul id="todo-list" class="list"></ul>
     </section>
 
-    <section class="card">
+    <section class="card" id="card-projects">
+      <span class="drag-handle" draggable="true" title="Drag to move">⠿</span>
       <h2>Projects</h2>
       <form id="project-form">
         <input id="project-name" type="text" placeholder="Project name" required>

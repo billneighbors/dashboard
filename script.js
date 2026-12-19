@@ -292,3 +292,60 @@ document.getElementById('link-form').addEventListener('submit', function (event)
 });
 
 showQuickLinks();
+
+// Drag cards by their handle to rearrange them; the order is saved in localStorage
+const main = document.querySelector('main');
+let draggedCard = null;
+
+function saveCardOrder() {
+  const ids = Array.from(main.children).map(function (card) {
+    return card.id;
+  });
+  localStorage.setItem('cardOrder', JSON.stringify(ids));
+}
+
+// Put the cards back in the saved order when the page loads
+const savedOrder = JSON.parse(localStorage.getItem('cardOrder')) || [];
+savedOrder.forEach(function (id) {
+  const card = document.getElementById(id);
+  if (card) {
+    main.append(card);
+  }
+});
+
+document.querySelectorAll('.drag-handle').forEach(function (handle) {
+  handle.addEventListener('dragstart', function (event) {
+    draggedCard = handle.closest('.card');
+    draggedCard.classList.add('dragging');
+    event.dataTransfer.setData('text/plain', draggedCard.id); // Firefox needs this to start a drag
+    event.dataTransfer.setDragImage(draggedCard, 20, 20);
+  });
+
+  handle.addEventListener('dragend', function () {
+    draggedCard.classList.remove('dragging');
+    draggedCard = null;
+  });
+});
+
+document.querySelectorAll('.card').forEach(function (card) {
+  // The browser only allows a drop where dragover is cancelled
+  card.addEventListener('dragover', function (event) {
+    if (draggedCard) {
+      event.preventDefault();
+    }
+  });
+
+  card.addEventListener('drop', function (event) {
+    event.preventDefault();
+    if (!draggedCard || draggedCard === card) {
+      return;
+    }
+    const cards = Array.from(main.children);
+    if (cards.indexOf(draggedCard) < cards.indexOf(card)) {
+      card.after(draggedCard);
+    } else {
+      card.before(draggedCard);
+    }
+    saveCardOrder();
+  });
+});

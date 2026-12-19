@@ -14,9 +14,23 @@ main {
 }
 
 .card {
+  position: relative;
   background: #2a322e;
   border-radius: 12px;
   padding: 24px;
+}
+
+.drag-handle {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-size: 1.2rem;
+  color: #b4c0b8;
+  cursor: grab;
+}
+
+.dragging {
+  opacity: 0.5;
 }
 
 /* Wide cards take two columns, but only when the screen has room for two */
