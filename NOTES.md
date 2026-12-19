@@ -14,12 +14,14 @@ Each visitor's data stays in their own browser (localStorage), so everyone gets 
 - To-do list; projects with status, link, description and their own task list; quick links
 - Board: drag cards anywhere, resize from the corner, other cards slide down; layout is saved
 - Orange and gray-green theme, themed scrollbars and dropdowns
+- Mobile: under 900px wide the cards stack in one column (no dragging); phones get a list-style forecast and 44px touch controls
 
 ## Things to know
 - BigDataCloud's free terms allow only the device's own current location: never send it test coordinates.
 - `rowHeight`, `gap` and `boardPadding` in script.js must match style.css.
 - On GitHub Free, Pages only works if the repo is public.
 - A new outside service must be added to `connect-src` in the Content Security Policy.
+- Touch sizes use `@media (pointer: coarse)`, so they never show in desktop tests: preview with F12 → Ctrl+Shift+M.
 - On a PC, location comes from Wi-Fi, so it can be a few hundred meters off (shows Carrollton, not The Colony).
 
 ## Sessions
@@ -28,6 +30,7 @@ Each visitor's data stays in their own browser (localStorage), so everyone gets 
 - Built the clock, weather + place name, to-do list, projects (with details), quick links.
 - Built the 12-column board with drag-anywhere and live resizing; did a full design pass.
 - Made the repo public, turned on GitHub Pages, added a Content Security Policy.
+- Made it mobile-friendly (CSS only); touch sizing not yet tried on a real phone.
 
 ## Next time
 1. Install the dashboard as an app (manifest + icon) and pin it to the taskbar.
