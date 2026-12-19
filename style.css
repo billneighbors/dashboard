@@ -1,8 +1,8 @@
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: #1e2230;
-  color: #f2f2f2;
+  background: #1e2421;
+  color: #f1f5ef;
 }
 
 main {
@@ -12,7 +12,7 @@ main {
 }
 
 .card {
-  background: #2a3042;
+  background: #2a322e;
   border-radius: 12px;
   padding: 24px;
   margin-bottom: 16px;
@@ -21,16 +21,17 @@ main {
 #clock-time {
   font-size: 3rem;
   font-weight: bold;
+  color: #ff9124;
 }
 
 h2 {
   margin-top: 0;
   font-size: 1.1rem;
-  color: #b8c0d8;
+  color: #ff9124;
 }
 
 #place {
-  color: #b8c0d8;
+  color: #b4c0b8;
   margin-bottom: 4px;
 }
 
@@ -40,7 +41,7 @@ h2 {
 
 #clock-date {
   font-size: 1.2rem;
-  color: #b8c0d8;
+  color: #b4c0b8;
 }
 
 #todo-form {
@@ -61,9 +62,13 @@ button {
   font-size: 1rem;
   border: none;
   border-radius: 6px;
-  background: #4a6cf7;
-  color: white;
+  background: #ff9124;
+  color: #1e2421;
   cursor: pointer;
+}
+
+input[type="checkbox"] {
+  accent-color: #4fcf7a;
 }
 
 #todo-list {
@@ -76,14 +81,15 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 8px 0;
-  border-bottom: 1px solid #3a4158;
+  border-bottom: 1px solid #3b4540;
 }
 
 #todo-list button {
-  background: #8a3b3b;
+  background: #3b4540;
+  color: #f1f5ef;
 }
 
 .done {
   text-decoration: line-through;
-  color: #8a90a6;
+  color: #96a59c;
 }
