@@ -423,6 +423,56 @@ textarea:focus {
   color: var(--orange);
 }
 
+/* ---------- Touch screens: bigger targets for fingers ---------- */
+@media (pointer: coarse) {
+  :root {
+    --control-height: 44px;
+  }
+
+  input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+  }
+
+  .chip {
+    height: 40px;
+  }
+
+  .chip button {
+    padding: 0 var(--space-3);
+  }
+}
+
+/* ---------- Phones: tighter spacing, smaller clock, forecast as one row per day ---------- */
+@media (max-width: 599px) {
+  main {
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  #clock-time {
+    font-size: 2.5rem;
+  }
+
+  #weather {
+    font-size: 1.2rem;
+  }
+
+  #forecast {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  #forecast li {
+    flex: none;
+    display: grid;
+    grid-template-columns: 4rem 1fr auto;
+    gap: var(--space-2);
+    align-items: center;
+    text-align: left;
+  }
+}
+
 /* ---------- Wide screens (kept last so these rules win) ----------
    A 12-column board. script.js sets each card's --col, --row, --w and --h
    (its position and size in grid squares).
