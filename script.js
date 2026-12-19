@@ -380,11 +380,11 @@ const gap = 16;          // must match gap in style.css
 const boardPadding = 16; // must match padding on main in style.css
 
 const defaultLayout = [
-  { id: 'card-clock', x: 0, y: 0, w: 3, h: 2 },
-  { id: 'card-weather', x: 3, y: 0, w: 6, h: 4 },
-  { id: 'card-links', x: 9, y: 0, w: 3, h: 3 },
-  { id: 'card-todo', x: 0, y: 2, w: 3, h: 6 },
-  { id: 'card-projects', x: 3, y: 4, w: 6, h: 5 }
+  { id: 'card-clock', x: 0, y: 0, w: 3, h: 4 },
+  { id: 'card-weather', x: 3, y: 0, w: 9, h: 4 },
+  { id: 'card-links', x: 0, y: 4, w: 4, h: 6 },
+  { id: 'card-todo', x: 4, y: 4, w: 4, h: 6 },
+  { id: 'card-projects', x: 8, y: 4, w: 4, h: 6 }
 ];
 
 // Use the saved spot for each card, or its default spot if it has none yet
