@@ -34,8 +34,8 @@ async function showWeather(position) {
     + '?latitude=' + position.coords.latitude
     + '&longitude=' + position.coords.longitude
     + '&current=temperature_2m,weather_code'
-    + '&daily=temperature_2m_max,temperature_2m_min'
-    + '&temperature_unit=fahrenheit&timezone=auto&forecast_days=1';
+    + '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset'
+    + '&temperature_unit=fahrenheit&timezone=auto&forecast_days=5';
 
   try {
     const response = await fetch(url);
@@ -45,9 +45,43 @@ async function showWeather(position) {
     const low = Math.round(data.daily.temperature_2m_min[0]);
     const description = weatherCodes[data.current.weather_code] || 'Unknown';
     weatherBox.textContent = now + '°F, ' + description + ' (high ' + high + '°, low ' + low + '°)';
+
+    const sunrise = new Date(data.daily.sunrise[0]).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const sunset = new Date(data.daily.sunset[0]).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    document.getElementById('sun').textContent = 'Sunrise ' + sunrise + ' · Sunset ' + sunset;
+
+    showForecast(data.daily);
   } catch (error) {
     weatherBox.textContent = 'Could not load the weather.';
   }
+}
+
+function showForecast(daily) {
+  const list = document.getElementById('forecast');
+  list.replaceChildren();
+
+  daily.time.forEach(function (date, index) {
+    let dayName = 'Today';
+    if (index > 0) {
+      // Adding T00:00 makes the date count as local time, so the weekday is right.
+      dayName = new Date(date + 'T00:00').toLocaleDateString([], { weekday: 'short' });
+    }
+
+    const day = document.createElement('div');
+    day.className = 'forecast-day';
+    day.textContent = dayName;
+
+    const description = document.createElement('div');
+    description.textContent = weatherCodes[daily.weather_code[index]] || 'Unknown';
+
+    const temps = document.createElement('div');
+    temps.textContent = Math.round(daily.temperature_2m_max[index]) + '° / '
+      + Math.round(daily.temperature_2m_min[index]) + '°';
+
+    const item = document.createElement('li');
+    item.append(day, description, temps);
+    list.append(item);
+  });
 }
 
 function weatherLocationError() {
@@ -206,3 +240,55 @@ document.getElementById('project-form').addEventListener('submit', function (eve
 });
 
 showProjects();
+
+// Quick links (saved in this browser's localStorage)
+let quickLinks = JSON.parse(localStorage.getItem('quickLinks')) || [];
+
+function saveQuickLinks() {
+  localStorage.setItem('quickLinks', JSON.stringify(quickLinks));
+}
+
+function showQuickLinks() {
+  const list = document.getElementById('link-list');
+  list.replaceChildren();
+
+  quickLinks.forEach(function (quickLink, index) {
+    // Only web links become clickable, so a saved link can never run code.
+    let link;
+    if (quickLink.url.startsWith('https://') || quickLink.url.startsWith('http://')) {
+      link = document.createElement('a');
+      link.href = quickLink.url;
+      link.target = '_blank';
+    } else {
+      link = document.createElement('span');
+    }
+    link.textContent = quickLink.name;
+
+    const removeButton = document.createElement('button');
+    removeButton.textContent = '×';
+    removeButton.title = 'Remove ' + quickLink.name;
+    removeButton.addEventListener('click', function () {
+      quickLinks.splice(index, 1);
+      saveQuickLinks();
+      showQuickLinks();
+    });
+
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.append(link, removeButton);
+    list.append(chip);
+  });
+}
+
+document.getElementById('link-form').addEventListener('submit', function (event) {
+  event.preventDefault();
+  const nameInput = document.getElementById('link-name');
+  const urlInput = document.getElementById('link-url');
+  quickLinks.push({ name: nameInput.value.trim(), url: urlInput.value.trim() });
+  nameInput.value = '';
+  urlInput.value = '';
+  saveQuickLinks();
+  showQuickLinks();
+});
+
+showQuickLinks();

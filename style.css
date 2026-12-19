@@ -39,6 +39,34 @@ h2 {
   font-size: 1.4rem;
 }
 
+#sun {
+  color: #b4c0b8;
+  margin-top: 4px;
+}
+
+#forecast {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#forecast li {
+  flex: 1;
+  min-width: 100px;
+  background: #3b4540;
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+}
+
+.forecast-day {
+  font-weight: bold;
+  color: #ff9124;
+}
+
 #clock-date {
   font-size: 1.2rem;
   color: #b4c0b8;
@@ -105,6 +133,32 @@ input[type="checkbox"] {
 .list button {
   background: #3b4540;
   color: #f1f5ef;
+}
+
+#link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  background: #3b4540;
+  border-radius: 6px;
+  padding-left: 12px;
+}
+
+.chip a {
+  color: #f1f5ef;
+  text-decoration: none;
+}
+
+.chip button {
+  background: transparent;
+  color: #b4c0b8;
+  padding: 6px 10px;
 }
 
 .done {
