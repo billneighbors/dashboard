@@ -1,25 +1,35 @@
 # dashboard
 
-A personal dashboard web page in plain HTML, CSS and JavaScript (no frameworks).
-Planned pieces: clock, today's weather, a to-do list saved between reloads, a random quote.
-Goal: publish it on GitHub Pages.
+A personal dashboard web page in plain HTML, CSS and JavaScript (no frameworks, no server).
+Live at https://billneighbors.github.io/dashboard/ (public repo, GitHub Pages from `main`).
+Each visitor's data stays in their own browser (localStorage), so everyone gets their own dashboard.
 
 ## Files
-- `index.html` – the page structure
-- `style.css` – the look
-- `script.js` – the behavior
+- `index.html` – page structure (one card per feature) and the Content Security Policy
+- `style.css` – the look: theme colors and spacing at the top, 12-column board at the end
+- `script.js` – the behavior: clock, weather, to-do, projects, quick links, moving and resizing cards
 
-## Status
-- [x] Clock
-- [ ] Weather
-- [ ] To-do list (saved in the browser)
-- [ ] Random quote
-- [ ] Publish on GitHub Pages
+## Features
+- Clock; weather (Open-Meteo) with place name (BigDataCloud), 5-day forecast, sunrise/sunset
+- To-do list; projects with status, link, description and their own task list; quick links
+- Board: drag cards anywhere, resize from the corner, other cards slide down; layout is saved
+- Orange and gray-green theme, themed scrollbars and dropdowns
+
+## Things to know
+- BigDataCloud's free terms allow only the device's own current location: never send it test coordinates.
+- `rowHeight`, `gap` and `boardPadding` in script.js must match style.css.
+- On GitHub Free, Pages only works if the repo is public.
+- A new outside service must be added to `connect-src` in the Content Security Policy.
+- On a PC, location comes from Wi-Fi, so it can be a few hundred meters off (shows Carrollton, not The Colony).
 
 ## Sessions
 ### 2026-12-19
-- Created the project folder, git repository (branch `main`) and this file.
-- Built the clock.
+- Set up the folder, git, NOTES.md and a GitHub repo.
+- Built the clock, weather + place name, to-do list, projects (with details), quick links.
+- Built the 12-column board with drag-anywhere and live resizing; did a full design pass.
+- Made the repo public, turned on GitHub Pages, added a Content Security Policy.
 
 ## Next time
-Build the weather piece.
+1. Install the dashboard as an app (manifest + icon) and pin it to the taskbar.
+2. Optional: "Reset layout" button; export/import backup of saved data.
+3. Then: work out our documentation approach.
