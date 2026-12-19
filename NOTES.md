@@ -24,6 +24,8 @@ Each visitor's data stays in their own browser (localStorage), so everyone gets 
 - A new outside service must be added to `connect-src` in the Content Security Policy.
 - Touch sizes use `@media (pointer: coarse)`, so they never show in desktop tests: preview with F12 → Ctrl+Shift+M.
 - On a PC, location comes from Wi-Fi, so it can be a few hundred meters off (shows Carrollton, not The Colony).
+- The starting layout (`defaultLayout` in script.js) only shows in a browser with no saved layout. To see it again: F12 → Console → `localStorage.removeItem('cardLayout')`, then F5.
+- GitHub Pages lets browsers keep files for about 10 minutes, so after a push use Ctrl+Shift+R (hard refresh).
 
 ## Sessions
 ### 2026-12-19
@@ -32,8 +34,13 @@ Each visitor's data stays in their own browser (localStorage), so everyone gets 
 - Built the 12-column board with drag-anywhere and live resizing; did a full design pass.
 - Made the repo public, turned on GitHub Pages, added a Content Security Policy.
 - Made it mobile-friendly (CSS only); touch sizing not yet tried on a real phone.
+- New starting layout: clock and weather on top, quick links, to-do and projects side by side below.
+- Clock is centered in its card and shrinks to fit narrow cards.
+- Fixed the missing place name (BigDataCloud moved to api-bdc.io).
+- Set up Claude in Chrome, so Claude can test the live site in the browser.
 
 ## Next time
-1. Install the dashboard as an app (manifest + icon) and pin it to the taskbar.
-2. Optional: "Reset layout" button; export/import backup of saved data.
-3. Then: work out our documentation approach.
+1. Try the dashboard on a real phone (touch sizes have only been previewed on the PC).
+2. Install the dashboard as an app (manifest + icon) and pin it to the taskbar.
+3. Optional: "Reset layout" button; export/import backup of saved data.
+4. Then: work out our documentation approach.
