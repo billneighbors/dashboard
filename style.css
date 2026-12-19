@@ -160,10 +160,16 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+/* Our own dropdown arrow (the browser's can't be spaced): a small chevron
+   drawn as an image, 10px from the right edge, with room for it in the padding */
 select {
-  padding: 0 var(--space-2);
+  appearance: none;
+  padding: 0 32px 0 var(--space-3);
   border: none;
-  background: var(--surface-raised);
+  background-color: var(--surface-raised);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b4c0b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
   color: var(--text);
   cursor: pointer;
 }
