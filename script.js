@@ -54,7 +54,30 @@ function weatherLocationError() {
   document.getElementById('weather').textContent = 'Allow location access to see the weather.';
 }
 
-navigator.geolocation.getCurrentPosition(showWeather, weatherLocationError);
+// Place name (data from bigdatacloud.com, no key needed).
+// Their free terms only allow the device's own current location, which is what we send.
+async function showPlace(position) {
+  const url = 'https://api.bigdatacloud.net/data/reverse-geocode-client'
+    + '?latitude=' + position.coords.latitude
+    + '&longitude=' + position.coords.longitude
+    + '&localityLanguage=en';
+
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+    const city = data.city || data.locality;
+    const state = (data.principalSubdivisionCode || '').split('-').pop();
+    const parts = [city, state, data.countryCode].filter(Boolean);
+    document.getElementById('place').textContent = parts.join(', ');
+  } catch (error) {
+    // If the place name can't be found, just leave it blank; the weather still shows.
+  }
+}
+
+navigator.geolocation.getCurrentPosition(function (position) {
+  showPlace(position);
+  showWeather(position);
+}, weatherLocationError, { enableHighAccuracy: true });
 
 // To-do list (saved in this browser's localStorage, so it survives a reload)
 let todos = JSON.parse(localStorage.getItem('todos')) || [];

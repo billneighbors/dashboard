@@ -29,6 +29,11 @@ h2 {
   color: #b8c0d8;
 }
 
+#place {
+  color: #b8c0d8;
+  margin-bottom: 4px;
+}
+
 #weather {
   font-size: 1.4rem;
 }
