@@ -327,17 +327,29 @@ textarea:focus {
   border-color: var(--orange);
 }
 
-/* ---------- Clock ---------- */
+/* ---------- Clock ----------
+   Centered in its card. The text sizes follow the card's width
+   (cqi = 1% of the card-body's width), so a narrow card gets smaller text. */
+#card-clock .card-body {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
 #clock-time {
-  font-size: 3rem;
+  font-size: clamp(1.5rem, 16cqi, 3rem);
   line-height: 1.1;
   font-weight: bold;
+  white-space: nowrap;
   color: var(--orange);
 }
 
 #clock-date {
   margin-top: var(--space-1);
-  font-size: 1.1rem;
+  font-size: clamp(0.8rem, 7cqi, 1.1rem);
   color: var(--text-muted);
 }
 
