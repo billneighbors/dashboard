@@ -120,23 +120,24 @@ function saveTodos() {
   localStorage.setItem('todos', JSON.stringify(todos));
 }
 
-function showTodos() {
-  const list = document.getElementById('todo-list');
+// Draw a list of tasks. Used by the To-do card and by each project's tasks.
+// list is the <ul> to fill, tasks is the array, save is the function that stores it.
+function showTodoList(list, tasks, save) {
   list.replaceChildren();
 
-  todos.forEach(function (todo, index) {
+  tasks.forEach(function (task, index) {
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
-    checkbox.checked = todo.done;
+    checkbox.checked = task.done;
     checkbox.addEventListener('change', function () {
-      todo.done = checkbox.checked;
-      saveTodos();
-      showTodos();
+      task.done = checkbox.checked;
+      save();
+      showTodoList(list, tasks, save);
     });
 
     const text = document.createElement('span');
-    text.textContent = todo.text;
-    if (todo.done) {
+    text.textContent = task.text;
+    if (task.done) {
       text.className = 'done';
     }
 
@@ -147,9 +148,9 @@ function showTodos() {
     const deleteButton = document.createElement('button');
     deleteButton.textContent = 'Delete';
     deleteButton.addEventListener('click', function () {
-      todos.splice(index, 1);
-      saveTodos();
-      showTodos();
+      tasks.splice(index, 1);
+      save();
+      showTodoList(list, tasks, save);
     });
 
     const item = document.createElement('li');
@@ -157,6 +158,8 @@ function showTodos() {
     list.append(item);
   });
 }
+
+const todoList = document.getElementById('todo-list');
 
 document.getElementById('todo-form').addEventListener('submit', function (event) {
   event.preventDefault();
@@ -168,10 +171,10 @@ document.getElementById('todo-form').addEventListener('submit', function (event)
   todos.push({ text: text, done: false });
   input.value = '';
   saveTodos();
-  showTodos();
+  showTodoList(todoList, todos, saveTodos);
 });
 
-showTodos();
+showTodoList(todoList, todos, saveTodos);
 
 // Projects (saved in this browser's localStorage, like the to-do list)
 const projectStatuses = ['Idea', 'In progress', 'Paused', 'Done'];
@@ -181,29 +184,35 @@ function saveProjects() {
   localStorage.setItem('projects', JSON.stringify(projects));
 }
 
+// Only web links become clickable, so a saved link can never run code.
+function isWebLink(url) {
+  return url.startsWith('https://') || url.startsWith('http://');
+}
+
+function fillStatusOptions(select) {
+  projectStatuses.forEach(function (statusName) {
+    const option = document.createElement('option');
+    option.textContent = statusName;
+    select.append(option);
+  });
+}
+
 function showProjects() {
   const list = document.getElementById('project-list');
   list.replaceChildren();
 
   projects.forEach(function (project, index) {
-    // Only web links become clickable, so a saved link can never run code.
-    let name;
-    if (project.link.startsWith('https://') || project.link.startsWith('http://')) {
-      name = document.createElement('a');
-      name.href = project.link;
-      name.target = '_blank';
-    } else {
-      name = document.createElement('span');
-    }
-    name.className = 'item-name';
+    // The project name opens its details
+    const name = document.createElement('button');
+    name.type = 'button';
+    name.className = 'item-name project-open';
     name.textContent = project.name;
+    name.addEventListener('click', function () {
+      showProjectDetail(project);
+    });
 
     const status = document.createElement('select');
-    projectStatuses.forEach(function (statusName) {
-      const option = document.createElement('option');
-      option.textContent = statusName;
-      status.append(option);
-    });
+    fillStatusOptions(status);
     status.value = project.status;
     status.addEventListener('change', function () {
       project.status = status.value;
@@ -232,7 +241,7 @@ document.getElementById('project-form').addEventListener('submit', function (eve
   if (name === '') {
     return;
   }
-  projects.push({ name: name, link: linkInput.value.trim(), status: 'In progress' });
+  projects.push({ name: name, link: linkInput.value.trim(), status: 'In progress', description: '', todos: [] });
   nameInput.value = '';
   linkInput.value = '';
   saveProjects();
@@ -240,6 +249,74 @@ document.getElementById('project-form').addEventListener('submit', function (eve
 });
 
 showProjects();
+
+// Project details: shown in the same card in place of the project list
+const projectListView = document.getElementById('project-list-view');
+const projectDetail = document.getElementById('project-detail');
+const projectStatus = document.getElementById('project-status');
+const projectUrl = document.getElementById('project-url');
+const projectDescription = document.getElementById('project-description');
+const projectTodoList = document.getElementById('project-todo-list');
+let openProject = null;
+
+fillStatusOptions(projectStatus);
+
+function showProjectDetail(project) {
+  openProject = project;
+  // Projects saved before details existed have no description or tasks yet
+  if (project.description === undefined) {
+    project.description = '';
+  }
+  if (project.todos === undefined) {
+    project.todos = [];
+  }
+
+  document.getElementById('project-title').textContent = project.name;
+  projectStatus.value = project.status;
+  if (isWebLink(project.link)) {
+    projectUrl.href = project.link;
+    projectUrl.textContent = project.link;
+    projectUrl.hidden = false;
+  } else {
+    projectUrl.hidden = true;
+  }
+  projectDescription.value = project.description;
+  showTodoList(projectTodoList, project.todos, saveProjects);
+
+  projectListView.hidden = true;
+  projectDetail.hidden = false;
+}
+
+document.getElementById('project-back').addEventListener('click', function () {
+  openProject = null;
+  projectDetail.hidden = true;
+  projectListView.hidden = false;
+  showProjects(); // the status may have changed
+});
+
+projectStatus.addEventListener('change', function () {
+  openProject.status = projectStatus.value;
+  saveProjects();
+});
+
+// Save the description as you type
+projectDescription.addEventListener('input', function () {
+  openProject.description = projectDescription.value;
+  saveProjects();
+});
+
+document.getElementById('project-todo-form').addEventListener('submit', function (event) {
+  event.preventDefault();
+  const input = document.getElementById('project-todo-input');
+  const text = input.value.trim();
+  if (text === '') {
+    return;
+  }
+  openProject.todos.push({ text: text, done: false });
+  input.value = '';
+  saveProjects();
+  showTodoList(projectTodoList, openProject.todos, saveProjects);
+});
 
 // Quick links (saved in this browser's localStorage)
 let quickLinks = JSON.parse(localStorage.getItem('quickLinks')) || [];
@@ -253,9 +330,8 @@ function showQuickLinks() {
   list.replaceChildren();
 
   quickLinks.forEach(function (quickLink, index) {
-    // Only web links become clickable, so a saved link can never run code.
     let link;
-    if (quickLink.url.startsWith('https://') || quickLink.url.startsWith('http://')) {
+    if (isWebLink(quickLink.url)) {
       link = document.createElement('a');
       link.href = quickLink.url;
       link.target = '_blank';
@@ -304,11 +380,11 @@ const gap = 16;          // must match gap in style.css
 const boardPadding = 16; // must match padding on main in style.css
 
 const defaultLayout = [
-  { id: 'card-clock', x: 0, y: 0, w: 3, h: 3 },
-  { id: 'card-weather', x: 3, y: 0, w: 6, h: 5 },
-  { id: 'card-links', x: 9, y: 0, w: 3, h: 5 },
-  { id: 'card-todo', x: 0, y: 3, w: 3, h: 7 },
-  { id: 'card-projects', x: 3, y: 5, w: 6, h: 5 }
+  { id: 'card-clock', x: 0, y: 0, w: 3, h: 2 },
+  { id: 'card-weather', x: 3, y: 0, w: 6, h: 4 },
+  { id: 'card-links', x: 9, y: 0, w: 3, h: 3 },
+  { id: 'card-todo', x: 0, y: 2, w: 3, h: 6 },
+  { id: 'card-projects', x: 3, y: 4, w: 6, h: 5 }
 ];
 
 // Use the saved spot for each card, or its default spot if it has none yet
@@ -368,16 +444,21 @@ function showLayout() {
 
 showLayout();
 
-// Dragging
+// Moving cards
 let draggedCard = null;
 let grabOffsetX = 0;
 let grabOffsetY = 0;
 
+// Width of one column in pixels, which changes with the window size
+function columnWidth() {
+  const boardWidth = board.getBoundingClientRect().width;
+  return (boardWidth - 2 * boardPadding - (columns - 1) * gap) / columns;
+}
+
 // Work out which square the dragged card's top-left corner is over
 function squareUnderPointer(event) {
   const rect = board.getBoundingClientRect();
-  const columnWidth = (rect.width - 2 * boardPadding - (columns - 1) * gap) / columns;
-  const x = Math.round((event.clientX - grabOffsetX - rect.left - boardPadding) / (columnWidth + gap));
+  const x = Math.round((event.clientX - grabOffsetX - rect.left - boardPadding) / (columnWidth() + gap));
   const y = Math.round((event.clientY - grabOffsetY - rect.top - boardPadding) / (rowHeight + gap));
   return {
     x: Math.min(Math.max(x, 0), columns - draggedCard.w),
@@ -385,47 +466,121 @@ function squareUnderPointer(event) {
   };
 }
 
-document.querySelectorAll('.drag-handle').forEach(function (handle) {
-  handle.addEventListener('dragstart', function (event) {
-    const element = handle.closest('.card');
+// Press anywhere on a card and drag to move it, except on things you type in or click
+const wideScreen = window.matchMedia('(min-width: 900px)'); // must match style.css
+const notForMoving = 'input, textarea, button, select, a, label, .resize-handle';
+let moveStartX = 0;
+let moveStartY = 0;
+
+document.querySelectorAll('.card').forEach(function (element) {
+  element.addEventListener('pointerdown', function (event) {
+    if (!wideScreen.matches || event.target.closest(notForMoving)) {
+      return;
+    }
+    // Pressing on the scrollbar should scroll, not move the card
+    const body = element.querySelector('.card-body');
+    if (event.target === body && event.offsetX > body.clientWidth) {
+      return;
+    }
+    event.preventDefault(); // stops the browser from selecting text while you move
     draggedCard = layout.find(function (card) {
       return card.id === element.id;
     });
     const cardRect = element.getBoundingClientRect();
     grabOffsetX = event.clientX - cardRect.left;
     grabOffsetY = event.clientY - cardRect.top;
-    element.classList.add('dragging');
-    event.dataTransfer.setData('text/plain', element.id); // Firefox needs this to start a drag
-    event.dataTransfer.setDragImage(element, grabOffsetX, grabOffsetY);
+    moveStartX = event.clientX;
+    moveStartY = event.clientY;
+    element.classList.add('moving');
+    element.setPointerCapture(event.pointerId);
   });
 
-  handle.addEventListener('dragend', function () {
-    handle.closest('.card').classList.remove('dragging');
+  element.addEventListener('pointermove', function (event) {
+    if (!draggedCard || draggedCard.id !== element.id) {
+      return;
+    }
+    // The card follows the mouse; the outline shows which squares it will land on
+    const dx = event.clientX - moveStartX;
+    const dy = event.clientY - moveStartY;
+    element.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+    const spot = squareUnderPointer(event);
+    placeOnBoard(preview, { x: spot.x, y: spot.y, w: draggedCard.w, h: draggedCard.h });
+    preview.hidden = false;
+  });
+
+  element.addEventListener('pointerup', function (event) {
+    if (!draggedCard || draggedCard.id !== element.id) {
+      return;
+    }
+    const spot = squareUnderPointer(event);
+    draggedCard.x = spot.x;
+    draggedCard.y = spot.y;
+    element.style.transform = '';
+    element.classList.remove('moving');
     preview.hidden = true;
+    pushOthersDown(draggedCard);
+    showLayout();
+    saveLayout();
     draggedCard = null;
   });
 });
 
-// The browser only allows a drop where dragover is cancelled
-board.addEventListener('dragover', function (event) {
-  if (!draggedCard) {
-    return;
-  }
-  event.preventDefault();
-  const spot = squareUnderPointer(event);
-  placeOnBoard(preview, { x: spot.x, y: spot.y, w: draggedCard.w, h: draggedCard.h });
-  preview.hidden = false;
-});
+// Resizing: drag a card's bottom-right corner to change its size in whole squares.
+// The card and the cards around it update live while you drag.
+const minWidth = 2;
+const minHeight = 2;
+let resizingCard = null;
+let resizeStartX = 0;
+let resizeStartY = 0;
+let layoutBeforeResize = [];
 
-board.addEventListener('drop', function (event) {
-  event.preventDefault();
-  if (!draggedCard) {
-    return;
-  }
-  const spot = squareUnderPointer(event);
-  draggedCard.x = spot.x;
-  draggedCard.y = spot.y;
-  pushOthersDown(draggedCard);
-  showLayout();
-  saveLayout();
+document.querySelectorAll('.resize-handle').forEach(function (handle) {
+  handle.addEventListener('pointerdown', function (event) {
+    event.preventDefault(); // stops the browser from selecting text while you resize
+    const element = handle.closest('.card');
+    resizingCard = layout.find(function (card) {
+      return card.id === element.id;
+    });
+    resizeStartX = event.clientX;
+    resizeStartY = event.clientY;
+    // Remember where every card was, so cards pushed down can move back up if you shrink again
+    layoutBeforeResize = layout.map(function (card) {
+      return Object.assign({}, card);
+    });
+    // Keep sending pointer events to this handle even when the mouse leaves it
+    handle.setPointerCapture(event.pointerId);
+  });
+
+  handle.addEventListener('pointermove', function (event) {
+    if (!resizingCard) {
+      return;
+    }
+    // Start again from the layout as it was before this resize began
+    layout.forEach(function (card) {
+      const before = layoutBeforeResize.find(function (item) {
+        return item.id === card.id;
+      });
+      Object.assign(card, before);
+    });
+
+    const extraColumns = Math.round((event.clientX - resizeStartX) / (columnWidth() + gap));
+    const extraRows = Math.round((event.clientY - resizeStartY) / (rowHeight + gap));
+    resizingCard.w = Math.min(Math.max(resizingCard.w + extraColumns, minWidth), columns - resizingCard.x);
+    resizingCard.h = Math.max(resizingCard.h + extraRows, minHeight);
+    pushOthersDown(resizingCard);
+
+    // Only update positions here; showLayout also reorders the page, which would stop the resize
+    layout.forEach(function (card) {
+      placeOnBoard(document.getElementById(card.id), card);
+    });
+  });
+
+  handle.addEventListener('pointerup', function () {
+    if (!resizingCard) {
+      return;
+    }
+    showLayout();
+    saveLayout();
+    resizingCard = null;
+  });
 });

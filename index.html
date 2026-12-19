@@ -11,50 +11,76 @@
     <div id="drop-preview" hidden></div>
 
     <section class="card" id="card-clock">
-      <span class="drag-handle" draggable="true" title="Drag to move">⠿</span>
-      <div id="clock-time">--:--:--</div>
-      <div id="clock-date"></div>
+      <div class="card-body">
+        <div id="clock-time">--:--:--</div>
+        <div id="clock-date"></div>
+      </div>
+      <span class="resize-handle" title="Drag to resize"></span>
     </section>
 
     <section class="card" id="card-weather">
-      <span class="drag-handle" draggable="true" title="Drag to move">⠿</span>
-      <h2>Weather</h2>
-      <div id="place"></div>
-      <div id="weather">Getting your location…</div>
-      <div id="sun"></div>
-      <ul id="forecast"></ul>
+      <div class="card-body">
+        <h2>Weather</h2>
+        <div id="place"></div>
+        <div id="weather">Getting your location…</div>
+        <div id="sun"></div>
+        <ul id="forecast"></ul>
+      </div>
+      <span class="resize-handle" title="Drag to resize"></span>
     </section>
 
     <section class="card" id="card-links">
-      <span class="drag-handle" draggable="true" title="Drag to move">⠿</span>
-      <h2>Quick links</h2>
-      <div id="link-list"></div>
-      <form id="link-form">
-        <input id="link-name" type="text" placeholder="Name" required>
-        <input id="link-url" type="url" placeholder="https://..." pattern="https?://.*" title="Start the link with https://" required>
-        <button type="submit">Add</button>
-      </form>
+      <div class="card-body">
+        <h2>Quick links</h2>
+        <form id="link-form">
+          <input id="link-name" type="text" placeholder="Name" required>
+          <input id="link-url" type="url" placeholder="https://..." pattern="https?://.*" title="Start the link with https://" required>
+          <button type="submit">Add</button>
+        </form>
+        <div id="link-list"></div>
+      </div>
+      <span class="resize-handle" title="Drag to resize"></span>
     </section>
 
     <section class="card" id="card-todo">
-      <span class="drag-handle" draggable="true" title="Drag to move">⠿</span>
-      <h2>To-do</h2>
-      <form id="todo-form">
-        <input id="todo-input" type="text" placeholder="Add a task" required>
-        <button type="submit">Add</button>
-      </form>
-      <ul id="todo-list" class="list"></ul>
+      <div class="card-body">
+        <h2>To-do</h2>
+        <form id="todo-form">
+          <input id="todo-input" type="text" placeholder="Add a task" required>
+          <button type="submit">Add</button>
+        </form>
+        <ul id="todo-list" class="list"></ul>
+      </div>
+      <span class="resize-handle" title="Drag to resize"></span>
     </section>
 
     <section class="card" id="card-projects">
-      <span class="drag-handle" draggable="true" title="Drag to move">⠿</span>
-      <h2>Projects</h2>
-      <form id="project-form">
-        <input id="project-name" type="text" placeholder="Project name" required>
-        <input id="project-link" type="url" placeholder="Link (optional)" pattern="https?://.*" title="Start the link with https://">
-        <button type="submit">Add</button>
-      </form>
-      <ul id="project-list" class="list"></ul>
+      <div class="card-body">
+        <h2>Projects</h2>
+        <div id="project-list-view">
+          <form id="project-form">
+            <input id="project-name" type="text" placeholder="Project name" required>
+            <input id="project-link" type="url" placeholder="Link (optional)" pattern="https?://.*" title="Start the link with https://">
+            <button type="submit">Add</button>
+          </form>
+          <ul id="project-list" class="list"></ul>
+        </div>
+        <div id="project-detail" hidden>
+          <button type="button" id="project-back" class="back-button">← All projects</button>
+          <div class="project-header">
+            <h3 id="project-title"></h3>
+            <select id="project-status"></select>
+          </div>
+          <a id="project-url" target="_blank"></a>
+          <textarea id="project-description" placeholder="Description"></textarea>
+          <form id="project-todo-form">
+            <input id="project-todo-input" type="text" placeholder="Add a task to this project" required>
+            <button type="submit">Add</button>
+          </form>
+          <ul id="project-todo-list" class="list"></ul>
+        </div>
+      </div>
+      <span class="resize-handle" title="Drag to resize"></span>
     </section>
   </main>
   <script src="script.js"></script>

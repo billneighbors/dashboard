@@ -1,49 +1,426 @@
+/* ---------- Theme: colors and sizes used everywhere ---------- */
+:root {
+  --bg: #1e2421;
+  --surface: #2a322e;
+  --surface-raised: #3b4540;
+  --surface-hover: #46514b;
+  --border: #3b4540;
+  --text: #f1f5ef;
+  --text-muted: #b4c0b8;
+  --text-faint: #96a59c;
+  --orange: #ff9124;
+  --orange-hover: #ffa54d;
+  --green: #4fcf7a;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+
+  --radius: 6px;
+  --radius-card: 12px;
+  --control-height: 36px;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Thin scrollbars in the theme colors: orange bar, invisible track */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--orange) transparent;
+}
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: #1e2421;
-  color: #f1f5ef;
+  font-size: 16px;
+  line-height: 1.4;
+  background: var(--bg);
+  color: var(--text);
 }
 
-/* Narrow screens: one column, cards stacked */
+h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--orange);
+}
+
+a {
+  color: var(--green);
+}
+
+/* ---------- Board ---------- */
+/* Narrow screens: one column, cards stacked.
+   The 16px padding and gap must match boardPadding and gap in script.js. */
 main {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
-  padding: 16px;
+  gap: var(--space-4);
+  padding: var(--space-4);
 }
 
+/* ---------- Cards ---------- */
+/* The card is a fixed frame; only its card-body scrolls, so the resize grip
+   stays in the card's corner. The frame's thin padding keeps the scrollbar
+   off the rounded corners, and its taller bottom strip holds the grip.
+   Frame + body padding add up to 20px of space on every side. */
 .card {
   position: relative;
-  background: #2a322e;
-  border-radius: 12px;
-  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1) var(--space-1) var(--space-5);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}
+
+.card-body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-4) var(--space-4) 0;
   overflow: auto;
 }
 
-.drag-handle {
-  display: none;
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  font-size: 1.2rem;
-  color: #b4c0b8;
-  cursor: grab;
-}
-
-.dragging {
-  opacity: 0.5;
+/* The card being moved floats above the others */
+.moving {
+  opacity: 0.8;
+  z-index: 10;
 }
 
 #drop-preview {
-  border: 2px dashed #ff9124;
-  border-radius: 12px;
+  border: 2px dashed var(--orange);
+  border-radius: var(--radius-card);
   pointer-events: none;
 }
 
-/* Wide screens: a 12-column board. script.js sets each card's
-   --col, --row, --w and --h (its position and size in grid squares).
-   The 60px row height and 16px gap must match the numbers in script.js. */
+.resize-handle {
+  display: none;
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  width: 10px;
+  height: 10px;
+  border-right: 3px solid var(--text-muted);
+  border-bottom: 3px solid var(--text-muted);
+  border-bottom-right-radius: 4px;
+  cursor: nwse-resize;
+}
+
+/* ---------- Controls: every box, button and dropdown is the same height ---------- */
+input[type="text"],
+input[type="url"],
+select,
+button {
+  height: var(--control-height);
+  font: inherit;
+  border-radius: var(--radius);
+}
+
+input[type="text"],
+input[type="url"] {
+  padding: 0 var(--space-3);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: text;
+}
+
+input::placeholder {
+  color: var(--text-faint);
+}
+
+input[type="text"]:focus,
+input[type="url"]:focus {
+  outline: none;
+  border-color: var(--orange);
+}
+
+button {
+  padding: 0 var(--space-4);
+  border: none;
+  background: var(--orange);
+  color: var(--bg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange-hover);
+}
+
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+select {
+  padding: 0 var(--space-2);
+  border: none;
+  background: var(--surface-raised);
+  color: var(--text);
+  cursor: pointer;
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+label {
+  cursor: pointer;
+}
+
+/* A form is a row of boxes with the button on the end; boxes wrap when space runs out.
+   The boxes' huge grow value means they take all the spare room while the button
+   sits on the same line, but a button that wraps onto its own line fills that line. */
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+form input {
+  flex: 999 1 140px;
+  min-width: 0;
+}
+
+form button {
+  flex: 1 0 auto;
+}
+
+/* ---------- Lists (to-do and projects) ---------- */
+.list {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+
+/* A line between items, but not above the first or below the last */
+.list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.item-name {
+  flex: 1;
+  min-width: 0;
+}
+
+label.item-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Quieter buttons inside lists, so the orange Add button stands out */
+.list button {
+  background: var(--surface-raised);
+  color: var(--text);
+  font-weight: normal;
+}
+
+.list button:hover {
+  background: var(--surface-hover);
+}
+
+.done {
+  text-decoration: line-through;
+  color: var(--text-faint);
+}
+
+/* ---------- Project details ---------- */
+/* Project names in the list look like text but open the details */
+.list .project-open {
+  height: auto;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.list .project-open:hover {
+  background: transparent;
+  color: var(--orange);
+}
+
+.back-button {
+  height: auto;
+  padding: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: normal;
+}
+
+.back-button:hover {
+  background: transparent;
+  color: var(--orange);
+}
+
+.project-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.project-header h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+#project-url {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+#project-url[hidden] {
+  display: none;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  resize: vertical;
+  cursor: text;
+}
+
+textarea::placeholder {
+  color: var(--text-faint);
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--orange);
+}
+
+/* ---------- Clock ---------- */
+#clock-time {
+  font-size: 3rem;
+  line-height: 1.1;
+  font-weight: bold;
+  color: var(--orange);
+}
+
+#clock-date {
+  margin-top: var(--space-1);
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Weather ---------- */
+#place {
+  color: var(--text-muted);
+}
+
+#weather {
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+
+#sun {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+}
+
+#forecast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#forecast li {
+  flex: 1;
+  min-width: 80px;
+  padding: var(--space-2);
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.forecast-day {
+  font-weight: bold;
+  color: var(--orange);
+}
+
+/* ---------- Quick links ---------- */
+#link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+#link-list:empty {
+  display: none;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding-left: var(--space-3);
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+}
+
+.chip a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.chip a:hover {
+  color: var(--orange);
+}
+
+.chip button {
+  height: 100%;
+  padding: 0 var(--space-2) 0 var(--space-2);
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: normal;
+}
+
+.chip button:hover {
+  background: transparent;
+  color: var(--orange);
+}
+
+/* ---------- Wide screens (kept last so these rules win) ----------
+   A 12-column board. script.js sets each card's --col, --row, --w and --h
+   (its position and size in grid squares).
+   The 60px row height must match rowHeight in script.js. */
 @media (min-width: 900px) {
   main {
     grid-template-columns: repeat(12, 1fr);
@@ -56,155 +433,15 @@ main {
     grid-row: var(--row) / span var(--h);
   }
 
-  .drag-handle {
+  .card {
+    cursor: grab;
+  }
+
+  .card.moving {
+    cursor: grabbing;
+  }
+
+  .resize-handle {
     display: block;
   }
-}
-
-#clock-time {
-  font-size: 3rem;
-  font-weight: bold;
-  color: #ff9124;
-}
-
-h2 {
-  margin-top: 0;
-  font-size: 1.1rem;
-  color: #ff9124;
-}
-
-#place {
-  color: #b4c0b8;
-  margin-bottom: 4px;
-}
-
-#weather {
-  font-size: 1.4rem;
-}
-
-#sun {
-  color: #b4c0b8;
-  margin-top: 4px;
-}
-
-#forecast {
-  list-style: none;
-  padding: 0;
-  margin: 16px 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-#forecast li {
-  flex: 1;
-  min-width: 100px;
-  background: #3b4540;
-  border-radius: 8px;
-  padding: 10px;
-  text-align: center;
-}
-
-.forecast-day {
-  font-weight: bold;
-  color: #ff9124;
-}
-
-#clock-date {
-  font-size: 1.2rem;
-  color: #b4c0b8;
-}
-
-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-form input {
-  flex: 1;
-  padding: 8px;
-  font-size: 1rem;
-  border: none;
-  border-radius: 6px;
-}
-
-select {
-  padding: 6px;
-  font-size: 0.95rem;
-  border: none;
-  border-radius: 6px;
-  background: #3b4540;
-  color: #f1f5ef;
-}
-
-a {
-  color: #4fcf7a;
-}
-
-button {
-  padding: 8px 14px;
-  font-size: 1rem;
-  border: none;
-  border-radius: 6px;
-  background: #ff9124;
-  color: #1e2421;
-  cursor: pointer;
-}
-
-input[type="checkbox"] {
-  accent-color: #4fcf7a;
-}
-
-.list {
-  list-style: none;
-  padding: 0;
-}
-
-.list li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid #3b4540;
-}
-
-.item-name {
-  flex: 1;
-}
-
-.list button {
-  background: #3b4540;
-  color: #f1f5ef;
-}
-
-#link-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.chip {
-  display: flex;
-  align-items: center;
-  background: #3b4540;
-  border-radius: 6px;
-  padding-left: 12px;
-}
-
-.chip a {
-  color: #f1f5ef;
-  text-decoration: none;
-}
-
-.chip button {
-  background: transparent;
-  color: #b4c0b8;
-  padding: 6px 10px;
-}
-
-.done {
-  text-decoration: line-through;
-  color: #96a59c;
 }
