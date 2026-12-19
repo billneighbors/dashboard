@@ -107,6 +107,7 @@ function showTodos() {
     }
 
     const label = document.createElement('label');
+    label.className = 'item-name';
     label.append(checkbox, ' ', text);
 
     const deleteButton = document.createElement('button');
@@ -137,3 +138,71 @@ document.getElementById('todo-form').addEventListener('submit', function (event)
 });
 
 showTodos();
+
+// Projects (saved in this browser's localStorage, like the to-do list)
+const projectStatuses = ['Idea', 'In progress', 'Paused', 'Done'];
+let projects = JSON.parse(localStorage.getItem('projects')) || [];
+
+function saveProjects() {
+  localStorage.setItem('projects', JSON.stringify(projects));
+}
+
+function showProjects() {
+  const list = document.getElementById('project-list');
+  list.replaceChildren();
+
+  projects.forEach(function (project, index) {
+    // Only web links become clickable, so a saved link can never run code.
+    let name;
+    if (project.link.startsWith('https://') || project.link.startsWith('http://')) {
+      name = document.createElement('a');
+      name.href = project.link;
+      name.target = '_blank';
+    } else {
+      name = document.createElement('span');
+    }
+    name.className = 'item-name';
+    name.textContent = project.name;
+
+    const status = document.createElement('select');
+    projectStatuses.forEach(function (statusName) {
+      const option = document.createElement('option');
+      option.textContent = statusName;
+      status.append(option);
+    });
+    status.value = project.status;
+    status.addEventListener('change', function () {
+      project.status = status.value;
+      saveProjects();
+    });
+
+    const deleteButton = document.createElement('button');
+    deleteButton.textContent = 'Delete';
+    deleteButton.addEventListener('click', function () {
+      projects.splice(index, 1);
+      saveProjects();
+      showProjects();
+    });
+
+    const item = document.createElement('li');
+    item.append(name, status, deleteButton);
+    list.append(item);
+  });
+}
+
+document.getElementById('project-form').addEventListener('submit', function (event) {
+  event.preventDefault();
+  const nameInput = document.getElementById('project-name');
+  const linkInput = document.getElementById('project-link');
+  const name = nameInput.value.trim();
+  if (name === '') {
+    return;
+  }
+  projects.push({ name: name, link: linkInput.value.trim(), status: 'In progress' });
+  nameInput.value = '';
+  linkInput.value = '';
+  saveProjects();
+  showProjects();
+});
+
+showProjects();

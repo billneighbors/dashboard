@@ -25,7 +25,17 @@
         <input id="todo-input" type="text" placeholder="Add a task" required>
         <button type="submit">Add</button>
       </form>
-      <ul id="todo-list"></ul>
+      <ul id="todo-list" class="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Projects</h2>
+      <form id="project-form">
+        <input id="project-name" type="text" placeholder="Project name" required>
+        <input id="project-link" type="url" placeholder="Link (optional)" pattern="https?://.*" title="Start the link with https://">
+        <button type="submit">Add</button>
+      </form>
+      <ul id="project-list" class="list"></ul>
     </section>
   </main>
   <script src="script.js"></script>

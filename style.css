@@ -44,17 +44,31 @@ h2 {
   color: #b4c0b8;
 }
 
-#todo-form {
+form {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-#todo-input {
+form input {
   flex: 1;
   padding: 8px;
   font-size: 1rem;
   border: none;
   border-radius: 6px;
+}
+
+select {
+  padding: 6px;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 6px;
+  background: #3b4540;
+  color: #f1f5ef;
+}
+
+a {
+  color: #4fcf7a;
 }
 
 button {
@@ -71,20 +85,24 @@ input[type="checkbox"] {
   accent-color: #4fcf7a;
 }
 
-#todo-list {
+.list {
   list-style: none;
   padding: 0;
 }
 
-#todo-list li {
+.list li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
   padding: 8px 0;
   border-bottom: 1px solid #3b4540;
 }
 
-#todo-list button {
+.item-name {
+  flex: 1;
+}
+
+.list button {
   background: #3b4540;
   color: #f1f5ef;
 }
