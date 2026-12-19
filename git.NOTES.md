@@ -29,7 +29,7 @@ Each visitor's data stays in their own browser (localStorage), so everyone gets 
 
 ## Sessions
 ### 2026-12-19
-- Set up the folder, git, NOTES.md and a GitHub repo.
+- Set up the folder, git, the notes file and a GitHub repo.
 - Built the clock, weather + place name, to-do list, projects (with details), quick links.
 - Built the 12-column board with drag-anywhere and live resizing; did a full design pass.
 - Made the repo public, turned on GitHub Pages, added a Content Security Policy.
