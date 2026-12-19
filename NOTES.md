@@ -23,7 +23,7 @@ Each visitor's data stays in their own browser (localStorage), so everyone gets 
 - On GitHub Free, Pages only works if the repo is public.
 - A new outside service must be added to `connect-src` in the Content Security Policy.
 - Touch sizes use `@media (pointer: coarse)`, so they never show in desktop tests: preview with F12 → Ctrl+Shift+M.
-- On a PC, location comes from Wi-Fi, so it can be a few hundred meters off (shows Carrollton, not The Colony).
+- On a PC, location comes from Wi-Fi, so it can be a few hundred meters off (it may show the next town over).
 - The starting layout (`defaultLayout` in script.js) only shows in a browser with no saved layout. To see it again: F12 → Console → `localStorage.removeItem('cardLayout')`, then F5.
 - GitHub Pages lets browsers keep files for about 10 minutes, so after a push use Ctrl+Shift+R (hard refresh).
 
