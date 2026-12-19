@@ -55,3 +55,62 @@ function weatherLocationError() {
 }
 
 navigator.geolocation.getCurrentPosition(showWeather, weatherLocationError);
+
+// To-do list (saved in this browser's localStorage, so it survives a reload)
+let todos = JSON.parse(localStorage.getItem('todos')) || [];
+
+function saveTodos() {
+  localStorage.setItem('todos', JSON.stringify(todos));
+}
+
+function showTodos() {
+  const list = document.getElementById('todo-list');
+  list.replaceChildren();
+
+  todos.forEach(function (todo, index) {
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = todo.done;
+    checkbox.addEventListener('change', function () {
+      todo.done = checkbox.checked;
+      saveTodos();
+      showTodos();
+    });
+
+    const text = document.createElement('span');
+    text.textContent = todo.text;
+    if (todo.done) {
+      text.className = 'done';
+    }
+
+    const label = document.createElement('label');
+    label.append(checkbox, ' ', text);
+
+    const deleteButton = document.createElement('button');
+    deleteButton.textContent = 'Delete';
+    deleteButton.addEventListener('click', function () {
+      todos.splice(index, 1);
+      saveTodos();
+      showTodos();
+    });
+
+    const item = document.createElement('li');
+    item.append(label, deleteButton);
+    list.append(item);
+  });
+}
+
+document.getElementById('todo-form').addEventListener('submit', function (event) {
+  event.preventDefault();
+  const input = document.getElementById('todo-input');
+  const text = input.value.trim();
+  if (text === '') {
+    return;
+  }
+  todos.push({ text: text, done: false });
+  input.value = '';
+  saveTodos();
+  showTodos();
+});
+
+showTodos();
