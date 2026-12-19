@@ -5,10 +5,10 @@ body {
   color: #f1f5ef;
 }
 
-/* Grid: as many columns as fit (each at least 320px), stretched to fill the width */
+/* Narrow screens: one column, cards stacked */
 main {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: 1fr;
   gap: 16px;
   padding: 16px;
 }
@@ -18,9 +18,11 @@ main {
   background: #2a322e;
   border-radius: 12px;
   padding: 24px;
+  overflow: auto;
 }
 
 .drag-handle {
+  display: none;
   position: absolute;
   top: 12px;
   right: 14px;
@@ -33,10 +35,29 @@ main {
   opacity: 0.5;
 }
 
-/* Wide cards take two columns, but only when the screen has room for two */
-@media (min-width: 720px) {
-  .wide {
-    grid-column: span 2;
+#drop-preview {
+  border: 2px dashed #ff9124;
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+/* Wide screens: a 12-column board. script.js sets each card's
+   --col, --row, --w and --h (its position and size in grid squares).
+   The 60px row height and 16px gap must match the numbers in script.js. */
+@media (min-width: 900px) {
+  main {
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: 60px;
+  }
+
+  .card,
+  #drop-preview {
+    grid-column: var(--col) / span var(--w);
+    grid-row: var(--row) / span var(--h);
+  }
+
+  .drag-handle {
+    display: block;
   }
 }
 

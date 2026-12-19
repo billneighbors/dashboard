@@ -293,59 +293,139 @@ document.getElementById('link-form').addEventListener('submit', function (event)
 
 showQuickLinks();
 
-// Drag cards by their handle to rearrange them; the order is saved in localStorage
-const main = document.querySelector('main');
-let draggedCard = null;
+// Card board: on wide screens the page is a 12-column grid of squares.
+// Each card has a column (x), row (y), width (w) and height (h), counted in squares.
+// The layout is saved in localStorage.
+const board = document.querySelector('main');
+const preview = document.getElementById('drop-preview');
+const columns = 12;
+const rowHeight = 60;    // must match grid-auto-rows in style.css
+const gap = 16;          // must match gap in style.css
+const boardPadding = 16; // must match padding on main in style.css
 
-function saveCardOrder() {
-  const ids = Array.from(main.children).map(function (card) {
-    return card.id;
+const defaultLayout = [
+  { id: 'card-clock', x: 0, y: 0, w: 3, h: 3 },
+  { id: 'card-weather', x: 3, y: 0, w: 6, h: 5 },
+  { id: 'card-links', x: 9, y: 0, w: 3, h: 5 },
+  { id: 'card-todo', x: 0, y: 3, w: 3, h: 7 },
+  { id: 'card-projects', x: 3, y: 5, w: 6, h: 5 }
+];
+
+// Use the saved spot for each card, or its default spot if it has none yet
+const savedLayout = JSON.parse(localStorage.getItem('cardLayout')) || [];
+const layout = defaultLayout.map(function (card) {
+  const saved = savedLayout.find(function (item) {
+    return item.id === card.id;
   });
-  localStorage.setItem('cardOrder', JSON.stringify(ids));
+  return saved || card;
+});
+
+function saveLayout() {
+  localStorage.setItem('cardLayout', JSON.stringify(layout));
 }
 
-// Put the cards back in the saved order when the page loads
-const savedOrder = JSON.parse(localStorage.getItem('cardOrder')) || [];
-savedOrder.forEach(function (id) {
-  const card = document.getElementById(id);
-  if (card) {
-    main.append(card);
+function overlaps(a, b) {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+// Move every card that overlaps the moved card down below it,
+// then do the same for each card that got moved, until nothing overlaps.
+function pushOthersDown(movedCard) {
+  const toCheck = [movedCard];
+  while (toCheck.length > 0) {
+    const card = toCheck.shift();
+    layout.forEach(function (other) {
+      if (other !== card && overlaps(card, other)) {
+        other.y = card.y + card.h;
+        toCheck.push(other);
+      }
+    });
   }
-});
+}
+
+// Give an element its position; style.css turns these into grid-column and grid-row
+function placeOnBoard(element, spot) {
+  element.style.setProperty('--col', spot.x + 1);
+  element.style.setProperty('--row', spot.y + 1);
+  element.style.setProperty('--w', spot.w);
+  element.style.setProperty('--h', spot.h);
+}
+
+function showLayout() {
+  // Top-to-bottom, then left-to-right, so narrow screens stack cards in reading order
+  layout.sort(function (a, b) {
+    if (a.y !== b.y) {
+      return a.y - b.y;
+    }
+    return a.x - b.x;
+  });
+  layout.forEach(function (card) {
+    const element = document.getElementById(card.id);
+    placeOnBoard(element, card);
+    board.append(element);
+  });
+}
+
+showLayout();
+
+// Dragging
+let draggedCard = null;
+let grabOffsetX = 0;
+let grabOffsetY = 0;
+
+// Work out which square the dragged card's top-left corner is over
+function squareUnderPointer(event) {
+  const rect = board.getBoundingClientRect();
+  const columnWidth = (rect.width - 2 * boardPadding - (columns - 1) * gap) / columns;
+  const x = Math.round((event.clientX - grabOffsetX - rect.left - boardPadding) / (columnWidth + gap));
+  const y = Math.round((event.clientY - grabOffsetY - rect.top - boardPadding) / (rowHeight + gap));
+  return {
+    x: Math.min(Math.max(x, 0), columns - draggedCard.w),
+    y: Math.max(y, 0)
+  };
+}
 
 document.querySelectorAll('.drag-handle').forEach(function (handle) {
   handle.addEventListener('dragstart', function (event) {
-    draggedCard = handle.closest('.card');
-    draggedCard.classList.add('dragging');
-    event.dataTransfer.setData('text/plain', draggedCard.id); // Firefox needs this to start a drag
-    event.dataTransfer.setDragImage(draggedCard, 20, 20);
+    const element = handle.closest('.card');
+    draggedCard = layout.find(function (card) {
+      return card.id === element.id;
+    });
+    const cardRect = element.getBoundingClientRect();
+    grabOffsetX = event.clientX - cardRect.left;
+    grabOffsetY = event.clientY - cardRect.top;
+    element.classList.add('dragging');
+    event.dataTransfer.setData('text/plain', element.id); // Firefox needs this to start a drag
+    event.dataTransfer.setDragImage(element, grabOffsetX, grabOffsetY);
   });
 
   handle.addEventListener('dragend', function () {
-    draggedCard.classList.remove('dragging');
+    handle.closest('.card').classList.remove('dragging');
+    preview.hidden = true;
     draggedCard = null;
   });
 });
 
-document.querySelectorAll('.card').forEach(function (card) {
-  // The browser only allows a drop where dragover is cancelled
-  card.addEventListener('dragover', function (event) {
-    if (draggedCard) {
-      event.preventDefault();
-    }
-  });
+// The browser only allows a drop where dragover is cancelled
+board.addEventListener('dragover', function (event) {
+  if (!draggedCard) {
+    return;
+  }
+  event.preventDefault();
+  const spot = squareUnderPointer(event);
+  placeOnBoard(preview, { x: spot.x, y: spot.y, w: draggedCard.w, h: draggedCard.h });
+  preview.hidden = false;
+});
 
-  card.addEventListener('drop', function (event) {
-    event.preventDefault();
-    if (!draggedCard || draggedCard === card) {
-      return;
-    }
-    const cards = Array.from(main.children);
-    if (cards.indexOf(draggedCard) < cards.indexOf(card)) {
-      card.after(draggedCard);
-    } else {
-      card.before(draggedCard);
-    }
-    saveCardOrder();
-  });
+board.addEventListener('drop', function (event) {
+  event.preventDefault();
+  if (!draggedCard) {
+    return;
+  }
+  const spot = squareUnderPointer(event);
+  draggedCard.x = spot.x;
+  draggedCard.y = spot.y;
+  pushOthersDown(draggedCard);
+  showLayout();
+  saveLayout();
 });
